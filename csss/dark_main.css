@@ -273,3 +273,410 @@ h2 {
     display: block;
     border: 1px solid #2a2a30;
 }
+@media (max-width: 375px) {
+    header {
+        width: 90%;
+        height: 65px;
+        padding: 0 5%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 0 auto;
+        box-sizing: border-box;
+    }
+    .logo {
+        width: 115px;
+    }
+    nav {
+        display: none;
+    }
+    .header-right {
+        gap: 5px;
+    }
+    .tg-btn {
+        padding: 8px 10px;
+        font-size: 12px;
+    }
+    .profile-btn {
+        display: none;
+    }
+    .theme-btn {
+        width: 34px;
+        height: 34px;
+        font-size: 14px;
+        padding: 8px;
+        box-sizing: border-box;
+    }
+    .sec1 {
+        width: 100%;
+        min-height: 100vh;
+        height: auto;
+        padding: 50px 5%;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+    .sec1 h1 {
+        font-size: 34px;
+        text-align: center;
+    }
+    .sec1 p {
+        font-size: 16px;
+        text-align: center;
+        letter-spacing: 1px;
+    }
+    .btns {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        gap: 10px;
+        margin-top: 15px;
+    }
+    .btns button {
+        width: 100%;
+        font-size: 16px;
+        padding: 10px;
+        box-sizing: border-box;
+    }
+    .sec2 {
+        width: 100%;
+        height: auto;
+        min-height: 100vh;
+        padding: 40px 5%;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+    .sec2 img {
+        width: 100%;
+        height: auto;
+        box-sizing: border-box;
+    }
+    .right-cont {
+        width: 100%;
+        text-align: center;
+    }
+    .right-cont h1 {
+        font-size: 26px;
+    }
+    .p2 {
+        font-size: 15px;
+    }
+    .b3 {
+        width: 100%;
+        font-size: 16px;
+        padding: 10px;
+        box-sizing: border-box;
+    }
+    .sec3 {
+        width: 100%;
+        padding: 20px 5%;
+        box-sizing: border-box;
+    }
+    .top-video-section {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        width: 100%;
+    }
+    .main-video-box {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        box-sizing: border-box;
+    }
+    .main-video-box iframe,
+    .my-video {
+        width: 100%;
+        height: 100%;
+        display: block;
+    }
+    .text-right {
+        width: 100%;
+        text-align: center;
+    }
+    .text-right h2 {
+        font-size: 24px;
+    }
+    .text-right p {
+        font-size: 15px;
+    }
+    .small-videos-row {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        width: 100%;
+    }
+    .small-video {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        box-sizing: border-box;
+    }
+    .small-video iframe {
+        width: 100%;
+        height: 100%;
+        display: block;
+    }
+}
+
+@media (max-width: 768px) {
+    header {
+        width: 90%;
+        height: 75px;
+        padding: 0 5%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 0 auto;
+        box-sizing: border-box;
+    }
+    .logo {
+        width: 140px;
+    }
+    nav {
+        display: none;
+    }
+    .header-right {
+        gap: 8px;
+    }
+    .tg-btn {
+        padding: 9px 12px;
+        font-size: 13px;
+    }
+    .profile-btn {
+        display: none;
+    }
+    .theme-btn {
+        width: 38px;
+        height: 38px;
+        font-size: 15px;
+        padding: 9px;
+        box-sizing: border-box;
+    }
+    .sec1 {
+        width: 100%;
+        min-height: 100vh;
+        height: auto;
+        padding: 60px 5%;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+    .sec1 h1 {
+        font-size: 40px;
+        text-align: center;
+    }
+    .sec1 p {
+        font-size: 17px;
+        text-align: center;
+    }
+    .btns {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        gap: 12px;
+        margin-top: 18px;
+    }
+    .btns button {
+        width: 100%;
+        font-size: 17px;
+        padding: 12px;
+        box-sizing: border-box;
+    }
+    .sec2 {
+        width: 100%;
+        height: auto;
+        min-height: 100vh;
+        padding: 50px 5%;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        gap: 25px;
+    }
+    .sec2 img {
+        width: 100%;
+        height: auto;
+        box-sizing: border-box;
+    }
+    .right-cont {
+        width: 100%;
+        text-align: center;
+    }
+    .right-cont h1 {
+        font-size: 30px;
+    }
+    .p2 {
+        font-size: 16px;
+    }
+    .b3 {
+        width: 100%;
+        font-size: 17px;
+        padding: 12px;
+        box-sizing: border-box;
+    }
+    .sec3 {
+        width: 100%;
+        padding: 30px 5%;
+        box-sizing: border-box;
+    }
+    .top-video-section {
+        display: flex;
+        flex-direction: column;
+        gap: 25px;
+        width: 100%;
+    }
+    .main-video-box {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        box-sizing: border-box;
+    }
+    .main-video-box iframe,
+    .my-video {
+        width: 100%;
+        height: 100%;
+        display: block;
+    }
+    .text-right {
+        width: 100%;
+        text-align: center;
+    }
+    .text-right h2 {
+        font-size: 28px;
+    }
+    .text-right p {
+        font-size: 16px;
+    }
+    .small-videos-row {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        width: 100%;
+    }
+    .small-video {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        box-sizing: border-box;
+    }
+    .small-video iframe {
+        width: 100%;
+        height: 100%;
+        display: block;
+    }
+}
+
+@media (max-width: 992px) {
+    header {
+        width: 90%;
+        padding: 0 5%;
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        height: auto;
+        min-height: 80px;
+        margin: 0 auto;
+    }
+    nav {
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+        justify-content: center;
+        width: 100%;
+        order: 3;
+        padding: 10px 0;
+    }
+    .header-right {
+        gap: 10px;
+    }
+    .sec1 {
+        padding: 80px 5%;
+        box-sizing: border-box;
+    }
+    .sec1 h1 {
+        font-size: 46px;
+    }
+    .sec2 {
+        padding: 60px 5%;
+        box-sizing: border-box;
+    }
+    .sec3 {
+        padding: 50px 5%;
+        box-sizing: border-box;
+    }
+    .top-video-section {
+        flex-direction: column;
+        gap: 30px;
+    }
+    .main-video-box {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+    }
+    .text-right {
+        width: 100%;
+        text-align: center;
+    }
+    .small-videos-row {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+    }
+    .small-video {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+    }
+}
+
+@media (max-width: 1200px) {
+    header {
+        width: 90%;
+        padding: 0 5%;
+        box-sizing: border-box;
+    }
+    main {
+        padding: 0 5%;
+        box-sizing: border-box;
+    }
+    .sec1 h1 {
+        font-size: clamp(32px, 5vw, 52px);
+    }
+    .top-video-section {
+        gap: 30px;
+    }
+    .main-video-box {
+        width: 55%;
+        aspect-ratio: 16 / 9;
+    }
+    .text-right {
+        width: 40%;
+    }
+    .small-videos-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 15px;
+    }
+    .small-video {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+    }
+}
+
+@media (min-width: 1600px) {
+    main {
+        max-width: 1500px;
+        margin: 0 auto;
+    }
+    .sec1 {
+        padding: 130px 20px 100px;
+    }
+    .top-video-section {
+        gap: 50px;
+    }
+    .small-videos-row {
+        gap: 25px;
+    }
+}

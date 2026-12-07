@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Бильярд: 0-20 шаров, Масса 0-5 кг, Скорость 0-100 м/с</title>
+<style>
+  body { margin:0; background:#1a1a2e; color:#eee; font-family:sans-serif; display: flex; flex-direction: column; align-items: center; user-select: none; }
+  #panel { padding:10px; background:#16213e; display:flex; gap:15px; flex-wrap:wrap; align-items:center; width: 900px; box-sizing: border-box; margin-top: 10px; border-radius: 8px; }
+  #panel label { font-size:14px; }
+  input[type=number] { width:70px; padding: 4px; }
+  button { padding:6px 12px; cursor:pointer; background: #e94560; color: white; border: none; border-radius: 4px; font-weight: bold;}
+  button:hover { background: #ff6b6b; }
+  canvas { display:block; background: #2d6a4f; border: 15px solid #5c3a21; border-radius: 8px; margin-top: 15px; cursor: crosshair; }
+  #stats { margin-top: 10px; padding:10px; font-family:monospace; font-size:13px; background:#0f3460; border-radius: 5px; width: 930px; box-sizing: border-box; }
+  .p-val { color: #ffd700; font-weight: bold; }
+  .v-val { color: #00e5ff; font-weight: bold; }
+  .hint { color: #a0a0a0; font-size: 12px; margin-left: auto; }
+  
+  input[type=range] { width: 100px; cursor: pointer; }
+  #speedLabel, #countLabel { font-weight: bold; color: #00e5ff; }
+  
+  /* Стили для панели масс */
+  #massControls { display: flex; flex-wrap: wrap; gap: 10px; width: 100%; margin-top: 10px; padding-top: 10px; border-top: 1px solid #2a3b5c; }
+  .mass-slider-group { display: flex; align-items: center; gap: 5px; background: #0f3460; padding: 5px 10px; border-radius: 5px; font-size: 12px; }
+  .mass-slider-group input[type=range] { width: 80px; }
+  .mass-val { color: #ffd700; font-weight: bold; width: 35px; display: inline-block; text-align: right; }
+</style>
+</head>
+<body>
+
+<div id="panel">
+  <label>Кол-во шаров: 
+    <input id="countSlider" type="range" min="0" max="20" value="4" step="1"> 
+    <span id="countLabel">4</span>
+  </label>
+  <label>Макс. скорость: 
+    <input id="maxSpeed" type="range" min="1" max="100" value="100" step="1"> 
+    <span id="speedLabel">100 м/с</span>
+  </label>
+  <button id="start">Расставить шары</button>
+  <span class="hint">Зажмите ЛКМ на шаре, оттяните кий и отпустите</span>
+  
+  <!-- Панель настройки масс -->
+  <div id="massControls">
+    <!-- Заполняется через JS -->
+  </div>
+</div>
+
+<canvas id="cv" width="900" height="500"></canvas>
+<div id="stats">Нажмите "Расставить шары", чтобы начать...</div>
+
+<script>
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const stats = document.getElementById('stats');
+const speedSlider = document.getElementById('maxSpeed');
+const speedLabel = document.getElementById('speedLabel');
+const countSlider = document.getElementById('countSlider');
+const countLabel = document.getElementById('countLabel');
+const massControls = document.getElementById('massControls');
+
+let balls = [];
+let isAiming = false;
+let aimBall = null;
+let mouse = { x: 0, y: 0 };
+let charge = 0; 
+
+const PX_PER_METER = 10; 
+
+const pocketRadius = 22;
+const pockets = [
+  {x: 0, y: 0}, {x: cv.width/2, y: 0}, {x: cv.width, y: 0},
+  {x: 0, y: cv.height}, {x: cv.width/2, y: cv.height}, {x: cv.width, y: cv.height}
+];
+
+const rand = (a,b) => a + Math.random()*(b-a);
+
+// Массив для хранения текущих масс шаров
+let currentMasses = Array(20).fill(1); // Максимум 20
+
+// Обновление подписей
+speedSlider.addEventListener('input', () => {
+  speedLabel.textContent = speedSlider.value + ' м/с';
+});
+
+countSlider.addEventListener('input', () => {
+  countLabel.textContent = countSlider.value;
+  updateMassControls();
+});
+
+// Функция для генерации ползунков масс
+function updateMassControls() {
+  const count = +countSlider.value;
+  
+  massControls.innerHTML = '';
+  for (let i = 0; i < count; i++) {
+    const group = document.createElement('div');
+    group.className = 'mass-slider-group';
+    
+    const label = document.createElement('span');
+    label.textContent = `Шар ${i+1}:`;
+    
+    const slider = document.createElement('input');
+    slider.type = 'range';
+    slider.min = '0';
+    slider.max = '5';
+    slider.step = '0.1';
+    slider.value = currentMasses[i];
+    
+    const valSpan = document.createElement('span');
+    valSpan.className = 'mass-val';
+    valSpan.textContent = parseFloat(currentMasses[i]).toFixed(1) + ' кг';
+    
+    slider.addEventListener('input', () => {
+      let val = parseFloat(slider.value);
+      if (isNaN(val)) val = 0;
+      if (val < 0) val = 0;
+      if (val > 5) val = 5;
+      
+      currentMasses[i] = val;
+      valSpan.textContent = val.toFixed(1) + ' кг';
+    });
+    
+    group.appendChild(label);
+    group.appendChild(slider);
+    group.appendChild(valSpan);
+    massControls.appendChild(group);
+  }
+}
+
+function createBalls() {
+  const count = +countSlider.value;
+  
+  balls = [];
+  const rBase = 15;
+
+  // Если шаров 0, просто очищаем стол
+  if (count === 0) {
+    updateStats();
+    return;
+  }
+
+  for (let i = 0; i < count; i++) {
+    let m = currentMasses[i];
+    if (m < 0) m = 0;
+    if (m > 5) m = 5;
+    
+    // Минимальный визуальный радиус для нулевой массы
+    const visualMass = Math.max(m, 0.5); 
+    const r = rBase * Math.cbrt(visualMass);
+    
+    let x, y, ok = false, tries = 0;
+    while (!ok && tries < 1000) { // Увеличили попытки для 20 шаров
+      x = rand(r + 40, cv.width - r - 40);
+      y = rand(r + 40, cv.height - r - 40);
+      ok = balls.every(b => Math.hypot(b.x-x, b.y-y) > b.r + r + 5);
+      for (const p of pockets) {
+        if (Math.hypot(x-p.x, y-p.y) < pocketRadius + r) ok = false;
+      }
+      tries++;
+    }
+
+    balls.push({
+      x, y, r, m,
+      vx: 0, vy: 0, 
+      color: `hsl(${i*25 % 360}, 80%, 55%)`, // Более разнообразные цвета для 20 шаров
+      active: true
+    });
+  }
+  
+  isAiming = false;
+  aimBall = null;
+  charge = 0;
+  updateStats();
+}
+
+// --- События мыши ---
+cv.addEventListener('mousemove', e => {
+  const rect = cv.getBoundingClientRect();
+  mouse.x = e.clientX - rect.left;
+  mouse.y = e.clientY - rect.top;
+});
+
+cv.addEventListener('mousedown', e => {
+  if (e.button !== 0) return; 
+  for (const b of balls) {
+    if (b.active && Math.hypot(b.x - mouse.x, b.y - mouse.y) < b.r + 10) {
+      aimBall = b;
+      isAiming = true;
+      charge = 0;
+      break;
+    }
+  }
+});
+
+cv.addEventListener('mouseup', e => {
+  if (e.button !== 0) return;
+  
+  if (isAiming && aimBall) {
+    const dx = aimBall.x - mouse.x;
+    const dy = aimBall.y - mouse.y;
+    const dist = Math.hypot(dx, dy);
+    
+    if (aimBall.m <= 0.01) {
+      // Нулевая масса - удар невозможен
+    } else if (dist > 5) {
+      const nx = dx / dist;
+      const ny = dy / dist;
+      
+      const maxSpeedMs = +speedSlider.value;
+      const impulse = charge * maxSpeedMs * 1.0; 
+      
+      const actualSpeedMs = impulse / aimBall.m;
+      const finalSpeedMs = Math.min(actualSpeedMs, 100);
+      
+      const finalSpeedPx = finalSpeedMs * PX_PER_METER;
+      
+      aimBall.vx = finalSpeedPx * nx;
+      aimBall.vy = finalSpeedPx * ny;
+    }
+  }
+  
+  isAiming = false;
+  aimBall = null;
+  charge = 0;
+});
+
+// --- Физика ---
+function step(dt) {
+  if (isAiming && aimBall) {
+    const dx = aimBall.x - mouse.x;
+    const dy = aimBall.y - mouse.y;
+    const dist = Math.hypot(dx, dy);
+    charge = Math.min(dist / 150, 1); 
+  }
+
+  for (const b of balls) {
+    if (!b.active) continue;
+
+    const friction = 1.5 * PX_PER_METER; 
+    const v = Math.hypot(b.vx, b.vy);
+    if (v > 0) {
+      const newV = Math.max(0, v - friction * dt);
+      const ratio = newV / v;
+      b.vx *= ratio;
+      b.vy *= ratio;
+    }
+    
+    if (Math.hypot(b.vx, b.vy) < 1) { b.vx = 0; b.vy = 0; }
+
+    b.x += b.vx * dt;
+    b.y += b.vy * dt;
+
+    let inPocket = false;
+    for (const p of pockets) {
+      if (Math.hypot(b.x - p.x, b.y - p.y) < pocketRadius) {
+        inPocket = true;
+        break;
+      }
+    }
+    if (inPocket) {
+      b.active = false;
+      b.vx = 0; b.vy = 0;
+      continue;
+    }
+
+    if (b.x - b.r < 0) { b.x = b.r; b.vx = -b.vx * 0.9; }
+    if (b.x + b.r > cv.width) { b.x = cv.width - b.r; b.vx = -b.vx * 0.9; }
+    if (b.y - b.r < 0) { b.y = b.r; b.vy = -b.vy * 0.9; }
+    if (b.y + b.r > cv.height) { b.y = cv.height - b.r; b.vy = -b.vy * 0.9; }
+  }
+
+  // Столкновения
+  for (let i = 0; i < balls.length; i++) {
+    if (!balls[i].active) continue;
+    for (let j = i+1; j < balls.length; j++) {
+      if (!balls[j].active) continue;
+      
+      const a = balls[i], b = balls[j];
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const dist = Math.hypot(dx, dy);
+      const minDist = a.r + b.r;
+      
+      if (dist < minDist && dist > 0) {
+        const nx = dx / dist, ny = dy / dist;
+        const overlap = (minDist - dist) / 2;
+        a.x -= nx * overlap; a.y -= ny * overlap;
+        b.x += nx * overlap; b.y += ny * overlap;
+
+        const dvx = b.vx - a.vx, dvy = b.vy - a.vy;
+        const vn = dvx * nx + dvy * ny;
+        
+        if (vn > 0) continue; 
+
+        if (a.m <= 0.01 && b.m <= 0.01) continue;
+        
+        let m1 = a.m <= 0.01 ? 0.01 : a.m;
+        let m2 = b.m <= 0.01 ? 0.01 : b.m;
+
+        const e = 0.95; 
+        const J = -(1 + e) * vn / (1/m1 + 1/m2); 
+        
+        a.vx += (J / m1) * nx; a.vy += (J / m1) * ny;
+        b.vx -= (J / m2) * nx; b.vy -= (J / m2) * ny;
+      }
+    }
+  }
+}
+
+// --- Отрисовка ---
+function draw() {
+  ctx.clearRect(0, 0, cv.width, cv.height);
+
+  ctx.fillStyle = '#111';
+  for (const p of pockets) {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, pocketRadius, 0, Math.PI*2);
+    ctx.fill();
+  }
+
+  for (const b of balls) {
+    if (!b.active) continue;
+    
+    ctx.fillStyle = 'rgba(0,0,0,0.3)';
+    ctx.beginPath();
+    ctx.arc(b.x + 3, b.y + 3, b.r, 0, Math.PI*2);
+    ctx.fill();
+
+    const g = ctx.createRadialGradient(b.x-b.r*0.3, b.y-b.r*0.3, b.r*0.1, b.x, b.y, b.r);
+    g.addColorStop(0, '#fff');
+    g.addColorStop(1, b.color);
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, b.r, 0, Math.PI*2);
+    ctx.fill();
+
+    ctx.fillStyle = '#000';
+    ctx.font = `bold ${Math.max(10, b.r*0.7)}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(b.m.toFixed(1), b.x, b.y);
+
+    if (isAiming && b === aimBall) {
+      const dx = b.x - mouse.x;
+      const dy = b.y - mouse.y;
+      const dist = Math.hypot(dx, dy);
+      
+      if (dist > 5) {
+        const nx = dx / dist;
+        const ny = dy / dist;
+        
+        ctx.beginPath();
+        ctx.setLineDash([10, 10]);
+        ctx.moveTo(b.x, b.y);
+        ctx.lineTo(b.x + nx * 400, b.y + ny * 400);
+        ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const stickLength = 250;
+        const stickOffset = b.r + 10 + (charge * 100); 
+        
+        const tipX = b.x - nx * stickOffset;
+        const tipY = b.y - ny * stickOffset;
+        const baseX = tipX - nx * stickLength;
+        const baseY = tipY - ny * stickLength;
+
+        ctx.beginPath();
+        ctx.moveTo(tipX, tipY);
+        ctx.lineTo(baseX, baseY);
+        ctx.strokeStyle = '#e6c280';
+        ctx.lineWidth = 6;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(tipX, tipY);
+        ctx.lineTo(tipX - nx * 15, tipY - ny * 15);
+        ctx.strokeStyle = '#2980b9';
+        ctx.lineWidth = 6;
+        ctx.stroke();
+
+        if (charge > 0) {
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.r + 8, -Math.PI/2, -Math.PI/2 + (Math.PI*2 * charge));
+          ctx.strokeStyle = '#e74c3c';
+          ctx.lineWidth = 4;
+          ctx.stroke();
+          
+          const maxSpeedMs = +speedSlider.value;
+          let predictedSpeed = 0;
+          if (b.m > 0.01) {
+            predictedSpeed = Math.min(charge * maxSpeedMs / b.m, 100);
+          }
+          
+          ctx.fillStyle = '#fff';
+          ctx.font = 'bold 16px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(`${predictedSpeed.toFixed(1)} м/с`, b.x, b.y - b.r - 20);
+        }
+      }
+    }
+  }
+}
+
+// --- Статистика ---
+function updateStats() {
+  if (balls.length === 0) {
+    stats.innerHTML = "Стол пуст. Выберите количество шаров и нажмите 'Расставить шары'.";
+    return;
+  }
+
+  let lines = [];
+  let totalPx = 0, totalPy = 0, totalE = 0;
+  let activeCount = 0;
+
+  balls.forEach((b, i) => {
+    if (!b.active) {
+      lines.push(`Шар ${i+1} (m=${b.m.toFixed(1)}): <span style="color:#7f8c8d">В лузе</span>`);
+      return;
+    }
+    activeCount++;
+    
+    const vPx = Math.hypot(b.vx, b.vy);
+    const vMs = vPx / PX_PER_METER;
+    const p = b.m * vMs; 
+    
+    totalPx += b.m * (b.vx / PX_PER_METER);
+    totalPy += b.m * (b.vy / PX_PER_METER);
+    totalE += 0.5 * b.m * vMs * vMs;
+    
+    const pColor = vMs > 0.5 ? "class='p-val'" : "";
+    const vColor = vMs > 0.5 ? "class='v-val'" : "";
+    
+    lines.push(`Шар ${i+1}: m=${b.m.toFixed(1)}кг | v=<span ${vColor}>${vMs.toFixed(1)}</span> м/с | <span ${pColor}>P=${p.toFixed(1)}</span>`);
+  });
+
+  const Ptot = Math.hypot(totalPx, totalPy);
+  
+  if (activeCount === 0 && balls.length > 0) {
+    stats.innerHTML = "Все шары в лузах! Игра окончена.";
+  } else {
+    stats.innerHTML = lines.join(' &nbsp;|&nbsp; ') + 
+      `<br><br><b>Суммарный импульс:</b> P<sub>x</sub> = ${totalPx.toFixed(1)}, P<sub>y</sub> = ${totalPy.toFixed(1)} (|P| = ${Ptot.toFixed(1)}) &nbsp;|&nbsp; <b>Энергия:</b> E = ${totalE.toFixed(1)} Дж`;
+  }
+}
+
+// --- Главный цикл ---
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min((now - last) / 1000, 0.033);
+  last = now;
+  
+  step(dt);
+  draw();
+  updateStats();
+  
+  requestAnimationFrame(loop);
+}
+
+document.getElementById('start').onclick = () => {
+  createBalls();
+};
+
+// Инициализация
+updateMassControls();
+createBalls();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

@@ -82,3 +82,158 @@ body {
     color: #fff;
     transform: rotate(-15deg);
 }
+@media (max-width: 375px) {
+    .theme-btn {
+        position: fixed;
+        top: 10px;
+        right: 5%;
+        width: 36px;
+        height: 36px;
+        font-size: 14px;
+        padding: 8px;
+        box-sizing: border-box;
+        z-index: 10;
+    }
+    .meme-grid {
+        width: 100%;
+        padding: 60px 5% 20px;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+    .left-column,
+    .right-column {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+    .top-row {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+    .meme-card {
+        width: 100%;
+        height: auto;
+        box-sizing: border-box;
+    }
+    .wide-meme,
+    .tall-meme {
+        width: 100%;
+        height: auto;
+    }
+}
+
+@media (max-width: 768px) {
+    .theme-btn {
+        position: fixed;
+        top: 15px;
+        right: 5%;
+        width: 40px;
+        height: 40px;
+        font-size: 16px;
+        padding: 9px;
+        box-sizing: border-box;
+        z-index: 10;
+    }
+    .meme-grid {
+        width: 100%;
+        padding: 70px 5% 25px;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+    .left-column,
+    .right-column {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+    .top-row {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+    .meme-card {
+        width: 100%;
+        height: auto;
+        box-sizing: border-box;
+    }
+    .wide-meme,
+    .tall-meme {
+        width: 100%;
+        height: auto;
+    }
+}
+
+@media (max-width: 992px) {
+    .theme-btn {
+        position: fixed;
+        top: 18px;
+        right: 5%;
+        width: 44px;
+        height: 44px;
+        font-size: 17px;
+        padding: 10px;
+        box-sizing: border-box;
+        z-index: 10;
+    }
+    .meme-grid {
+        width: 100%;
+        padding: 80px 5% 30px;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: row;
+        gap: 15px;
+    }
+    .left-column {
+        width: 60%;
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+    .right-column {
+        width: 40%;
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+    .top-row {
+        width: 100%;
+        display: flex;
+        flex-direction: row;
+        gap: 15px;
+    }
+    .meme-card {
+        width: 100%;
+        height: auto;
+        box-sizing: border-box;
+    }
+    .wide-meme,
+    .tall-meme {
+        width: 100%;
+        height: auto;
+    }
+}
+
+@media (min-width: 1600px) {
+    .meme-grid {
+        max-width: 1500px;
+        margin: 0 auto;
+        padding: 40px 20px;
+        gap: 20px;
+    }
+    .left-column,
+    .right-column {
+        gap: 20px;
+    }
+    .top-row {
+        gap: 20px;
+    }
+}
